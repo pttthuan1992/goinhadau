@@ -1,0 +1,163 @@
+$mobile: 40rem;
+
+:root {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  color: #263626;
+  background: #f7f3ea;
+  font-synthesis: none;
+  --background: #f7f3ea;
+  --sidebar: #10300e;
+  --muted: #72796a;
+  --border: #e3dfd3;
+}
+
+* { box-sizing: border-box; }
+html, body { overflow: hidden; }
+html { overflow-wrap: anywhere; }
+body { margin: 0; font-family: inherit; font-weight: inherit; }
+button, input, select, textarea { font: inherit; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid #bc943f; outline-offset: 5px; }
+.app.ant-layout { height: 100vh; height: 100dvh; font-weight: 700; }
+.skip-link { position: fixed; left: 16px; top: -100px; z-index: 10; padding: 12px; background: var(--background); }
+.skip-link:focus { top: 16px; }
+.sidebar-column { overflow: auto; color: #f7f3ea; }
+.sidebar { padding: clamp(1.5rem, 3vw, 2.5rem) clamp(.75rem, 1.5vw, 1.375rem); }
+.brand { display: flex; align-items: center; gap: .5rem; white-space: nowrap; text-decoration: none; font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 700; line-height: 1.5; margin: 0; padding: 24px 8px; }
+.brand-logo { width: clamp(3rem, 5.25vw, 4.5rem); height: auto; flex-shrink: 0; }
+.brand > span { padding-top: 8px; margin-left: -16px; }
+.sidebar .ant-menu-item { white-space: normal; height: auto; min-height: 52px; line-height: 1.5; display: flex; align-items: center; }
+.sidebar .ant-menu-title-content { overflow: visible; }
+.sidebar-drawer .ant-drawer-body { padding: 0; background: var(--sidebar); color: #f7f3ea; }
+.menu-button.ant-btn { flex-shrink: 0; }
+.main-content { min-width: 0; min-height: 0; overflow: auto; padding-inline: clamp(1rem, 3vw, 4rem); }
+.topbar.ant-layout-header { height: auto; min-height: 60px; padding: 0; line-height: normal; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.user-profile { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-left: auto; font-size: 14px; }
+.user-avatar.ant-avatar { flex-shrink: 0; border: 1px solid var(--border); background: #e9eddf; color: #10300e; }
+.user-avatar svg { width: 22px; height: 22px; }
+.user-menu-button.ant-btn { padding: 0; height: auto; }
+.login-page { display: grid; place-items: center; height: 100dvh; overflow: auto; padding: 24px; background: #dfdfdf; }
+.login-panel { width: min(100%, 380px); }
+.eyebrow { color: var(--muted); font-size: 11px; letter-spacing: 1px; font-weight: 700; }
+.checkout-date { display: flex; gap: 8px; align-items: center; margin-bottom: 24px; }
+.checkout-invoice-id { margin-left: auto; }
+.checkout-people { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, .45fr) minmax(0, 1fr); gap: 20px; }
+.checkout-customer { min-width: 0; margin-bottom: 24px; }
+.checkout-customer > .ant-form-item { margin-bottom: 0; }
+.checkout-customer-link.ant-btn { display: block; margin-left: auto; padding-inline: 0; }
+.checkout-received.ant-input-number { width: 100%; }
+.checkout-total-label { text-align: right; }
+.checkout-total { display: inline-block; font-weight: 700; color: #42220b; }
+.checkout-total-amount { width: 160px; }
+.checkout-total-discount { width: 120px; }
+.checkout-tip { margin-top: 12px; text-align: right; font-weight: 700; color: #782828; }
+.checkout-save { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+.invoice-cancelled > td { color: #999; }
+.invoice-cancelled > td[data-label="Tổng tiền nhận"] { text-decoration: line-through; }
+.invoice-cancelled-tag { margin-left: 8px; }
+.checkout-panel .ant-table-thead > tr > .ant-table-cell { background: #e9e9e9; }
+.checkout-product { width: 100%; }
+.checkout-panel .data-table .ant-table-cell { padding: 8px; }
+.checkout-price.ant-input { width: 100px; }
+.checkout-quantity.ant-input-number { width: 60px; }
+.checkout-amount.ant-input { width: 160px; }
+.checkout-discount.ant-input { width: 120px; }
+.panel.ant-card { min-width: 0; background: #fbf9f3; }
+.panel .ant-card-head-title { white-space: normal; }
+.panel .ant-card-body { padding: clamp(.75rem, 2vw, 1.625rem); }
+.reports-panel .ant-card-body { padding-top: 0; }
+h2 { font-size: 16px; font-weight: 700; margin: 0; }
+.empty-state.ant-empty { min-height: clamp(13rem, 20vw, 17.5rem); margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: clamp(1.5rem, 2vw, 1.875rem) 0; }
+h3 { font-size: 16px; font-weight: 700; margin: 20px 0 10px; }
+.empty-state p { max-width: 370px; font-size: 13px; line-height: 1.8; color: var(--muted); margin: 0; }
+.module-panel { max-width: 1000px; }
+.records-panel { margin-bottom: 24px; }
+.table-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+.table-search.ant-input { flex: 0 0 25%; min-width: 0; }
+.table-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; justify-content: flex-end; }
+.records-notice { margin-bottom: 16px; }
+.invoice-report-overview { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; margin-bottom: 20px; }
+.invoice-report-overview > .employee-report-filters { flex: 1 1 420px; margin-bottom: 0; }
+.invoice-period { display: flex; flex-wrap: wrap; gap: 12px; flex: 1 1 260px; }
+.invoice-report-chart { flex: 0 1 460px; min-width: 0; margin-left: auto; }
+.invoice-chart { margin: 0; }
+.product-pie-content { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.product-pie-details { flex: 1 1 200px; min-width: 0; }
+.product-pie-title { color: #9d4b4b; margin: 0 0 8px; }
+.product-pie { position: relative; width: 120px; height: 120px; border-radius: 50%; flex-shrink: 0; }
+.product-pie-value { position: absolute; transform: translate(-50%, -50%); display: grid; text-align: center; color: #263626; font-family: serif; font-size: 10px; line-height: 1.2; }
+.product-pie-legend { list-style: none; padding: 0; margin: 0; }
+.product-pie-legend li { display: flex; align-items: baseline; gap: 8px; margin-block: 8px; }
+.product-pie-color { width: 12px; height: 12px; display: inline-block; flex-shrink: 0; }
+.invoice-chart-loading { display: grid; place-items: center; min-height: 120px; }
+.invoice-products { margin: 0; padding-left: 18px; }
+.invoice-date-filter { display: grid; gap: 12px; padding: 16px; width: 280px; max-width: 90vw; }
+.invoice-date-filter label { display: grid; gap: 4px; }
+.invoice-date-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 145px)); gap: 12px; max-width: 100%; }
+.invoice-date-filter [role="alert"] { grid-column: 1 / -1; color: #cf1322; }
+.employee-report-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 20px; }
+.employee-report-filters .invoice-date-filter { display: flex; flex-wrap: wrap; align-items: flex-start; width: auto; padding: 0; }
+.employee-charts { display: grid; gap: 24px; }
+.employee-bar-chart { margin: 0; min-width: 0; }
+.employee-bar-chart figcaption { font-weight: 700; margin-bottom: 12px; }
+.employee-chart-scroll { overflow-x: auto; }
+.employee-bar-chart svg { display: block; width: 100%; font-family: serif; font-size: 12px; fill: #263626; }
+.employee-chart-grid { stroke: #ddd; }
+.employee-chart-axis { stroke: #666; }
+.employee-chart-names { display: grid; margin-left: 150px; text-align: center; }
+.employee-chart-names span { padding-inline: 8px; overflow-wrap: anywhere; }
+.employee-bar-chart .revenue-line-chart { width: 100%; }
+.revenue-tip-switch { display: flex; align-items: center; gap: 8px; }
+.revenue-report-filters { flex-direction: column; align-items: flex-start; }
+.revenue-report-filters .invoice-period { flex: none; }
+.revenue-chart-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.revenue-chart-title { font-weight: 700; }
+.reports-panel [aria-label="Bảng thống kê hóa đơn"] .ant-table-thead > tr > .ant-table-cell { background: #e9e9e9; }
+.data-table .ant-table-cell { overflow-wrap: anywhere; vertical-align: top; }
+.data-table .ant-table-tbody,
+.data-table .ant-table-summary,
+.data-table :is(.ant-table-tbody, .ant-table-summary) :is(.ant-checkbox-wrapper, .ant-input, .ant-input-number-input, .ant-select) {
+  font-family: serif;
+}
+.data-table .ant-form-item { margin-bottom: 0; }
+.records-dialog .ant-modal-body { max-height: calc(100dvh - 200px); overflow: auto; }
+.table-number.ant-input-number { width: 100%; }
+.ant-btn, .ant-input, .ant-input-number-input, .ant-menu, .ant-table, .ant-form, .ant-modal, .ant-alert, .ant-tag, .ant-empty { font-weight: 700; }
+input, textarea,
+.ant-input, .ant-input-number-input,
+.ant-select .ant-select-content,
+.data-table .ant-table-tbody { font-weight: 500; }
+
+@media (max-width: 767.98px) {
+  .data-table {
+    .ant-table-thead { display: none; }
+    table, tbody, tfoot, tr, td { display: block; width: 100%; }
+    .ant-table-tbody > tr:not(.ant-table-placeholder) { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; padding: 4px 8px; }
+    :is(.ant-table-tbody, .ant-table-summary) > tr > td.ant-table-cell { display: flex; align-items: center; justify-content: flex-end; gap: 12px; border: 0; padding: 6px 0; }
+    td.ant-table-cell[data-label]:not([data-label=""]) { justify-content: flex-start; text-align: left; }
+    td[data-label]:not([data-label=""])::before { content: attr(data-label); flex: 0 0 38%; color: var(--muted); }
+    td[data-label]:not([data-label=""]) > * { flex: 1; min-width: 0; }
+    .ant-table-summary td:empty { display: none; }
+  }
+  .checkout-total-label { text-align: left; }
+  .checkout-total { width: auto; }
+  .checkout-total::before { content: attr(aria-label) ": "; color: var(--muted); }
+}
+
+@media (max-width: $mobile) {
+  .checkout-people { grid-template-columns: 1fr; gap: 0; }
+  .brand { font-size: .875rem; gap: .25rem; }
+  .brand-logo { width: 3rem; }
+  .sidebar {
+    padding: 24px 8px;
+    .ant-menu-item { font-size: 13px; min-height: 48px; }
+  }
+  .main-content { padding-inline: clamp(.625rem, 3vw, 1rem); }
+  .topbar.ant-layout-header { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
+  .user-profile { font-size: 12px; gap: 6px; max-width: 100%; }
+  .eyebrow { letter-spacing: .5px; }
+  .panel .ant-card-head-wrapper { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  h2, h3 { font-size: 15px; }
+  .table-search.ant-input { flex-basis: 100%; }
+}

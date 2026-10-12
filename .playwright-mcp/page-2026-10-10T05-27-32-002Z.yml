@@ -1,0 +1,47 @@
+- generic [ref=e3]:
+  - link "Đến nội dung chính" [ref=e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=e5]:
+    - link "Gội Nhà Dậu - Tính Tiền" [ref=e6] [cursor=pointer]:
+      - /url: "#tinh-tien"
+      - generic [ref=e7]: Gội Nhà Dậu
+    - navigation "Điều hướng chính" [ref=e8]:
+      - link "Tính Tiền" [ref=e9] [cursor=pointer]:
+        - /url: "#tinh-tien"
+      - link "Gói Dịch Vụ" [ref=e10] [cursor=pointer]:
+        - /url: "#goi-dich-vu"
+      - link "Nhân Viên" [ref=e11] [cursor=pointer]:
+        - /url: "#nhan-vien"
+      - link "Khuyến Mãi" [ref=e12] [cursor=pointer]:
+        - /url: "#khuyen-mai"
+      - link "Thống Kê" [ref=e13] [cursor=pointer]:
+        - /url: "#thong-ke"
+  - main [ref=e14]:
+    - generic [ref=e15]:
+      - generic [ref=e16]: Page / Tính Tiền
+      - generic [ref=e17]: Tên người dùng
+    - generic [ref=e23]:
+      - paragraph [ref=e24]: MỖI NGÀY, MỘT TRẢI NGHIỆM TỐT HƠN
+      - heading "Tính Tiền" [level=1] [ref=e25]
+      - paragraph [ref=e26]: Không gian thanh toán và quản lý hóa đơn của spa.
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - heading "Dịch vụ & liệu trình" [level=2] [ref=e30]
+          - generic [ref=e31]: KHỞI TẠO
+        - generic [ref=e32]:
+          - generic [aria-hidden] [ref=e33]: —
+          - heading "Bắt đầu từ danh mục dịch vụ" [level=3] [ref=e34]
+          - paragraph [ref=e35]: Trang này đã sẵn sàng cho bước xây dựng chức năng tính tiền. Danh mục dịch vụ và thanh toán chưa được triển khai.
+        - link "Đến Gói Dịch Vụ" [ref=e36] [cursor=pointer]:
+          - /url: "#goi-dich-vu"
+          - text: Đến Gói Dịch Vụ
+          - generic [aria-hidden] [ref=e37]: →
+      - generic [ref=e38]:
+        - heading "Hóa đơn" [level=2] [ref=e40]
+        - generic [ref=e41]:
+          - generic [aria-hidden] [ref=e42]: —
+          - heading "Chưa có hóa đơn" [level=3] [ref=e43]
+          - paragraph [ref=e44]: Các dịch vụ được chọn và thông tin thanh toán sẽ hiển thị tại đây khi chức năng tính tiền được xây dựng.
+        - generic [ref=e45]: Bản khởi tạo · Chưa xử lý thanh toán
+    - generic [ref=e46]: Đơn giản trong quản lý. Tận tâm trong chăm sóc.

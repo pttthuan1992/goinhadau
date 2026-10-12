@@ -1,0 +1,16 @@
+{
+  "name": "spa-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@tidbcloud/serverless": "0.3.0",
+    "express": "^5.1.0",
+    "mysql2": "^3.12.0"
+  }
+}
