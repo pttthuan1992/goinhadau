@@ -29,19 +29,17 @@ jobs:
           bash "$RUNNER_TEMP/install-tiup.sh"
           "$HOME/.tiup/bin/tiup" install dumpling:v8.5.3
 
-      - name: Export and encrypt database
+      - name: Export SQL backup
         shell: bash
         env:
           TIDB_HOST: ${{ secrets.TIDB_HOST }}
           TIDB_USERNAME: ${{ secrets.TIDB_USERNAME }}
           TIDB_PASSWORD: ${{ secrets.TIDB_PASSWORD }}
-          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
           : "${TIDB_HOST:?Missing TIDB_HOST}"
           : "${TIDB_USERNAME:?Missing TIDB_USERNAME}"
           : "${TIDB_PASSWORD:?Missing TIDB_PASSWORD}"
-          : "${BACKUP_PASSPHRASE:?Missing BACKUP_PASSPHRASE}"
 
           cd "$RUNNER_TEMP"
           mkdir -p backup
@@ -76,32 +74,22 @@ jobs:
           test -s backup/data/goinhadau.login_users-schema.sql
           test -s backup/session-schema/goinhadau.login_sessions-schema.sql
 
-          tar -czf backup.tar.gz backup
+          cd backup
+          find data session-schema -type f -name '*.sql' -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum > SHA256SUMS
+          test -s SHA256SUMS
+          sha256sum --check SHA256SUMS
 
-          gpg --batch --yes --pinentry-mode loopback \
-            --passphrase-fd 3 \
-            --symmetric --cipher-algo AES256 \
-            --output goinhadau-backup.tar.gz.gpg \
-            backup.tar.gz \
-            3<<<"$BACKUP_PASSPHRASE"
-
-          # Verify encryption and archive integrity before uploading.
-          gpg --batch --quiet --pinentry-mode loopback \
-            --passphrase-fd 3 --decrypt \
-            goinhadau-backup.tar.gz.gpg \
-            3<<<"$BACKUP_PASSPHRASE" |
-            tar -tzf - > /dev/null
-
-          sha256sum goinhadau-backup.tar.gz.gpg \
-            > goinhadau-backup.tar.gz.gpg.sha256
-
-      - name: Store encrypted backup for 60 days
+      # Plain SQL contains customer data and password hashes. Keep repository access restricted.
+      - name: Store SQL backup for 60 days
         uses: actions/upload-artifact@v4
         with:
           name: goinhadau-backup-${{ github.run_id }}
           path: |
-            ${{ runner.temp }}/goinhadau-backup.tar.gz.gpg
-            ${{ runner.temp }}/goinhadau-backup.tar.gz.gpg.sha256
+            ${{ runner.temp }}/backup/data/*.sql
+            ${{ runner.temp }}/backup/session-schema/*.sql
+            ${{ runner.temp }}/backup/SHA256SUMS
           retention-days: 60
-          compression-level: 0
+          compression-level: 6
           if-no-files-found: error
