@@ -11,5 +11,7 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api", "/api/*"]
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["0 17 */2 * *"] },
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "goinhadau-backups" }]
 }
