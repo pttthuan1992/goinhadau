@@ -28,13 +28,14 @@ function validInput(body) {
 async function readInvoice(database, id) {
   const [rows] = await database.execute(`
     SELECT i.id, DATE_FORMAT(i.invoice_date, '%Y-%m-%dT%H:%i:%s') AS date,
-      i.customer_id, i.customer_name, i.employee_id, i.employee_name,
+      i.customer_id, i.customer_name, customer.phone AS customer_phone, i.employee_id, i.employee_name,
       i.total_amount, i.employee_discount_amount, i.tip, i.total_received,
       DATE_FORMAT(i.cancelled_at, '%Y-%m-%dT%H:%i:%s') AS cancelled_at,
       item.id AS item_id, item.line_number, item.product_id, item.product_name,
       item.price, item.quantity, item.amount, item.employee_discount,
       item.employee_discount_amount AS item_employee_discount_amount
     FROM invoices i
+    LEFT JOIN customers customer ON customer.id = i.customer_id
     LEFT JOIN invoice_items item ON item.invoice_id = i.id
     WHERE i.id = ?
     ORDER BY item.line_number
@@ -45,7 +46,7 @@ async function readInvoice(database, id) {
   const row = rows[0];
   return {
     id: row.id, date: row.date,
-    customer: { id: row.customer_id, name: row.customer_name },
+    customer: { id: row.customer_id, name: row.customer_name, phone: row.customer_phone ?? '' },
     employee: { id: row.employee_id, name: row.employee_name },
     total_amount: Number(row.total_amount),
     tip: Number(row.tip),
@@ -84,15 +85,18 @@ export function createInvoiceRoutes(database) {
       : period === '7days' ? "DATE_FORMAT(invoice_date, '%Y-%m-%d')"
         : 'CAST(LEAST(4, FLOOR((DAY(invoice_date) - 1) / 7) + 1) AS CHAR)';
     const [rows] = await database.execute(`
-      SELECT ${group} AS bucket, SUM(${excludeTip === 'true' ? 'total_amount' : 'total_received'}) AS revenue
+      SELECT ${group} AS bucket, SUM(${excludeTip === 'true' ? 'total_amount' : 'total_received'}) AS revenue,
+        SUM(total_received) AS total_received, SUM(employee_discount_amount) AS employee_discount_amount
       FROM invoices
       WHERE invoice_date >= ? AND invoice_date < ? AND cancelled_at IS NULL
       GROUP BY bucket
     `, [buckets.start_date, buckets.before_date]);
-    const totals = new Map(rows.map((row) => [String(row.bucket), String(row.revenue)]));
+    const totals = new Map(rows.map((row) => [String(row.bucket), row]));
     const points = buckets.keys.map((key) => ({
       key, label: period === 'month' ? `Tuần ${key}` : key.split('-').reverse().join('/'),
-      revenue: totals.get(key) ?? '0',
+      revenue: String(totals.get(key)?.revenue ?? '0'),
+      total_received: String(totals.get(key)?.total_received ?? '0'),
+      employee_discount_amount: String(totals.get(key)?.employee_discount_amount ?? '0'),
     }));
     response.json({
       period, exclude_tip: excludeTip === 'true', points,
@@ -149,6 +153,7 @@ export function createInvoiceRoutes(database) {
       SELECT COALESCE(CONCAT('id:', employee_id), CONCAT('name:', employee_name)) AS employee_key,
         MAX(employee_name) AS employee_name, CAST(COUNT(*) AS CHAR) AS bill_count,
         SUM(tip) AS total_tip,
+        SUM(employee_discount_amount) AS total_discount,
         SUM(tip) + SUM(employee_discount_amount) AS total_income
       FROM invoices
       ${activeOnly(where)}
@@ -158,6 +163,7 @@ export function createInvoiceRoutes(database) {
     response.json({
       employees: rows.map((row) => ({
         ...row, bill_count: String(row.bill_count), total_tip: String(row.total_tip),
+        total_discount: String(row.total_discount),
         total_income: String(row.total_income),
       })),
       start_date: range.start_date, end_date: range.end_date,
@@ -195,10 +201,11 @@ export function createInvoiceRoutes(database) {
       : [range.start_date, range.before_date || `${range.end_date} 23:59:59`];
     const [rows] = await database.execute(`
       SELECT i.id, DATE_FORMAT(i.invoice_date, '%Y-%m-%dT%H:%i:%s') AS date,
-        i.customer_name, i.employee_name, i.total_received,
+        i.customer_name, customer.phone AS customer_phone, i.employee_name, i.total_amount, i.total_received,
         DATE_FORMAT(i.cancelled_at, '%Y-%m-%dT%H:%i:%s') AS cancelled_at,
         item.id AS item_id, item.product_name, item.quantity
       FROM invoices i
+      LEFT JOIN customers customer ON customer.id = i.customer_id
       LEFT JOIN invoice_items item ON item.invoice_id = i.id
       ${where}
       ORDER BY i.invoice_date DESC, i.id DESC, item.line_number
@@ -207,8 +214,8 @@ export function createInvoiceRoutes(database) {
     for (const row of rows) {
       if (!invoices.has(row.id)) {
         invoices.set(row.id, {
-          id: row.id, date: row.date, customer_name: row.customer_name,
-          employee_name: row.employee_name, total_received: Number(row.total_received),
+          id: row.id, date: row.date, customer_name: row.customer_name, customer_phone: row.customer_phone ?? '',
+          employee_name: row.employee_name, total_amount: Number(row.total_amount), total_received: Number(row.total_received),
           cancelled_at: row.cancelled_at, items: [],
         });
       }
