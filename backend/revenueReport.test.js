@@ -23,7 +23,9 @@ test('revenue API sums product totals without Tip, binds twelve months and zero-
   const database = {
     async execute(sql, params) {
       assert.match(sql, /SUM\(total_amount\) AS revenue/);
-      assert.doesNotMatch(sql, /tip|total_received|JOIN|invoice_items/);
+      assert.doesNotMatch(sql, /tip|JOIN|invoice_items/);
+      assert.match(sql, /SUM\(total_received\) AS total_received/);
+      assert.match(sql, /SUM\(employee_discount_amount\) AS employee_discount_amount/);
       assert.match(sql, /WHERE invoice_date >= \? AND invoice_date < \?/);
       assert.equal(params[0], `${months[11]}-01`);
       const next = new Date(`${months[0]}-01T00:00:00Z`);
@@ -78,7 +80,8 @@ test('revenue periods and Tip switch select correct sums and validate before que
       const key = sql.includes('LEAST(4') ? '4'
         : sql.includes("'%Y-%m-%d'") ? revenueReportBuckets('7days').keys[6]
           : revenueReportBuckets('year').keys[11];
-      return [[{ bucket: key, revenue: match[1] === 'total_amount' ? '100000' : '130000' }]];
+      return [[{ bucket: key, revenue: match[1] === 'total_amount' ? '100000' : '130000',
+        total_received: '130000', employee_discount_amount: '20000' }]];
     },
   };
   const server = createApp(database, (_request, _response, next) => next()).listen(0, '127.0.0.1');
@@ -94,6 +97,9 @@ test('revenue periods and Tip switch select correct sums and validate before que
       assert.equal(report.exclude_tip, excludeTip === 'true');
       assert.equal(report.points.length, count);
       assert.equal(report.points.at(-1).revenue, excludeTip === 'true' ? '100000' : '130000');
+      assert.equal(report.points.at(-1).total_received, '130000');
+      assert.equal(report.points.at(-1).employee_discount_amount, '20000');
+      assert.ok(report.points.slice(0, -1).every((point) => point.total_received === '0' && point.employee_discount_amount === '0'));
       assert.ok(report.points.slice(0, -1).every((point) => point.revenue === '0'));
       const buckets = revenueReportBuckets(period);
       assert.deepEqual(report.points.map((point) => point.key), buckets.keys);

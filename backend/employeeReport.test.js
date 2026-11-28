@@ -33,10 +33,10 @@ test('employee report dates use Vietnam days, calendar months and validated cust
 test('employee report aggregates headers once, preserves exact sums and binds dates', async (context) => {
   const queries = [];
   const employees = [
-    { employee_key: 'id:1', employee_name: 'Same name', bill_count: '2', total_tip: '100000', total_income: '130000' },
-    { employee_key: 'id:2', employee_name: 'Same name', bill_count: '1', total_tip: '0', total_income: '15000' },
+    { employee_key: 'id:1', employee_name: 'Same name', bill_count: '2', total_tip: '100000', total_discount: '30000', total_income: '130000' },
+    { employee_key: 'id:2', employee_name: 'Same name', bill_count: '1', total_tip: '0', total_discount: '15000', total_income: '15000' },
     { employee_key: 'name:Deleted', employee_name: 'Deleted', bill_count: '90071992547409930',
-      total_tip: '90071992547409930', total_income: '180143985094819860' },
+      total_tip: '90071992547409930', total_discount: '90071992547409930', total_income: '180143985094819860' },
   ];
   let fail = false;
   let empty = false;
@@ -46,6 +46,7 @@ test('employee report aggregates headers once, preserves exact sums and binds da
       assert.match(sql, /COALESCE\(CONCAT\('id:', employee_id\), CONCAT\('name:', employee_name\)\)/);
       assert.match(sql, /CAST\(COUNT\(\*\) AS CHAR\) AS bill_count/);
       assert.match(sql, /SUM\(tip\) AS total_tip/);
+      assert.match(sql, /SUM\(employee_discount_amount\) AS total_discount/);
       assert.match(sql, /SUM\(tip\) \+ SUM\(employee_discount_amount\) AS total_income/);
       assert.match(sql, /FROM invoices\s/);
       assert.doesNotMatch(sql, /JOIN|invoice_items/);

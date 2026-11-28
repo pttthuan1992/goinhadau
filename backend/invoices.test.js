@@ -21,7 +21,7 @@ test('invoice pie and list use identical month and inclusive custom date bounds'
       }] : []];
       return [filtered.map((date, index) => ({
         id: index + 1, date, customer_name: 'Customer', employee_name: 'Employee',
-        total_received: '100000', item_id: null,
+        total_amount: '90000', total_received: '100000', item_id: null,
       }))];
     },
   };
@@ -131,7 +131,7 @@ test('invoice reports list snapshots once per invoice, bind date bounds and reje
   const old = new Date(`${month.start_date}T00:00:00Z`);
   old.setUTCDate(old.getUTCDate() - 1);
   const header = {
-    customer_name: 'Saved customer', employee_name: 'Saved employee', total_received: '220000',
+    customer_name: 'Saved customer', customer_phone: '0981234567', employee_name: 'Saved employee', total_amount: '200000', total_received: '220000',
     item_id: 1, product_name: 'Saved product', quantity: '2',
   };
   const fixtures = [
@@ -139,7 +139,8 @@ test('invoice reports list snapshots once per invoice, bind date bounds and reje
     { ...header, id: 1, date: `${today.end_date}T00:00:00`, item_id: 2, product_name: 'Other product', quantity: '1' },
     { ...header, id: 2, date: `${old.toISOString().slice(0, 10)}T23:59:59`, item_id: 3 },
     { ...header, id: 3, date: `${month.start_date}T00:00:00`, item_id: 4 },
-    { ...header, id: 4, date: `${today.end_date}T23:59:59`, item_id: 5, total_received: String(Number.MAX_SAFE_INTEGER) },
+    { ...header, id: 4, date: `${today.end_date}T23:59:59`, item_id: 5,
+      total_amount: String(Number.MAX_SAFE_INTEGER), total_received: String(Number.MAX_SAFE_INTEGER) },
     { ...header, id: 5, date: `${today.before_date}T00:00:00`, item_id: 6 },
     { ...header, id: 6, date: `${today.end_date}T12:00:00`, item_id: null, product_name: null, quantity: null },
   ];
@@ -151,7 +152,9 @@ test('invoice reports list snapshots once per invoice, bind date bounds and reje
       if (fail) throw new Error('Synthetic report database outage');
       assert.match(sql, /LEFT JOIN invoice_items item ON item.invoice_id = i.id/);
       assert.match(sql, /ORDER BY i.invoice_date DESC, i.id DESC, item.line_number/);
-      assert.ok(!sql.includes('JOIN customers') && !sql.includes('JOIN service_packages'));
+      assert.match(sql, /i.total_amount, i.total_received/);
+      assert.match(sql, /LEFT JOIN customers customer ON customer.id = i.customer_id/);
+      assert.ok(!sql.includes('JOIN service_packages'));
       const filtered = params.length
         ? fixtures.filter((row) => row.date.slice(0, 10) >= params[0] && row.date.slice(0, 10) < params[1])
         : fixtures;
@@ -173,8 +176,8 @@ test('invoice reports list snapshots once per invoice, bind date bounds and reje
     assert.equal(data.invoices.length, suffix.includes('today') ? 3 : suffix.includes('30days') ? 4 : 6);
     const invoice = data.invoices.find((row) => row.id === 1);
     assert.deepEqual(invoice, {
-      id: 1, date: `${today.end_date}T00:00:00`, customer_name: 'Saved customer',
-      employee_name: 'Saved employee', total_received: 220000,
+      id: 1, date: `${today.end_date}T00:00:00`, customer_name: 'Saved customer', customer_phone: '0981234567',
+      employee_name: 'Saved employee', total_amount: 200000, total_received: 220000,
       items: [
         { id: 1, product_name: 'Saved product', quantity: 2 },
         { id: 2, product_name: 'Other product', quantity: 1 },
@@ -182,6 +185,7 @@ test('invoice reports list snapshots once per invoice, bind date bounds and reje
     });
     assert.deepEqual(data.invoices.find((row) => row.id === 6).items, []);
     assert.equal(data.invoices.find((row) => row.id === 4).total_received, Number.MAX_SAFE_INTEGER);
+    assert.equal(data.invoices.find((row) => row.id === 4).total_amount, Number.MAX_SAFE_INTEGER);
   }
   assert.equal(queries.length, 4);
   for (const suffix of ['?period=', '?period=unknown', '?period=all&period=today', '?period=%27%20OR%201%3D1']) {
@@ -203,7 +207,7 @@ test('custom invoice dates override the period, include both full days and rejec
       assert.match(sql, /WHERE i.invoice_date >= \? AND i.invoice_date <= \?/);
       return [fixtures.filter(date => date >= `${params[0]}T00:00:00` && date <= params[1].replace(' ', 'T')).map((date, index) => ({
         id: index + 1, date, customer_name: 'Saved customer', employee_name: 'Saved employee',
-        total_received: '100000', item_id: null,
+        total_amount: '90000', total_received: '100000', item_id: null,
       }))];
     },
   };
@@ -259,7 +263,8 @@ test('invoices save atomic snapshots, recompute money, reject bad input and repl
       assert.match(sql, /ORDER BY item.line_number/);
       const row = currentHeaders.get(params[0]);
       if (!row) return [[]];
-      const header = { ...row, date: row.date.replace(' ', 'T') };
+      assert.match(sql, /LEFT JOIN customers customer ON customer.id = i.customer_id/);
+      const header = { ...row, customer_phone: row.customer_id === null ? null : '0981234567', date: row.date.replace(' ', 'T') };
       const items = currentDetails.get(params[0]) || [];
       return [items.length ? [...items].sort((a, b) => a.line_number - b.line_number)
         .map(({ id, employee_discount_amount, ...item }) => ({
@@ -344,7 +349,7 @@ test('invoices save atomic snapshots, recompute money, reject bad input and repl
   assert.equal(headers.get(invoice.id).employee_discount_amount, '45002');
   assert.equal(invoice.items[1].employee_discount_amount, 2);
   assert.equal(invoice.items[0].product_name, 'Synthetic package');
-  assert.deepEqual(invoice.customer, { id: 1, name: 'Synthetic customer' });
+  assert.deepEqual(invoice.customer, { id: 1, name: 'Synthetic customer', phone: '0981234567' });
   assert.deepEqual(invoice.items[0], {
     id: 1, line_number: 1, product_id: 3, product_name: 'Synthetic package',
     price: 100000, quantity: 3, amount: 300000, employee_discount: 15, employee_discount_amount: 45000,
@@ -442,7 +447,7 @@ test('invoices save atomic snapshots, recompute money, reject bad input and repl
   header.customer_id = null;
   header.employee_id = null;
   assert.deepEqual(await (await fetch(`${url}/${defaultInvoice.id}`)).json(), {
-    ...defaultInvoice, customer: { id: null, name: defaultInvoice.customer.name },
+    ...defaultInvoice, customer: { id: null, name: defaultInvoice.customer.name, phone: '' },
     employee: { id: null, name: defaultInvoice.employee.name }, items: [],
   });
 });
