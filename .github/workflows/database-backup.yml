@@ -1,0 +1,95 @@
+name: Daily database backup
+
+on:
+  schedule:
+    # UTC: 20:15 = 03:15 the following day in Vietnam.
+    - cron: '15 20 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Install TiDB export tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://tiup-mirrors.pingcap.com/install.sh \
+            -o "$RUNNER_TEMP/install-tiup.sh"
+          bash "$RUNNER_TEMP/install-tiup.sh"
+          "$HOME/.tiup/bin/tiup" install dumpling:v8.5.3
+
+      - name: Export SQL backup
+        shell: bash
+        env:
+          TIDB_HOST: ${{ secrets.TIDB_HOST }}
+          TIDB_USERNAME: ${{ secrets.TIDB_USERNAME }}
+          TIDB_PASSWORD: ${{ secrets.TIDB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${TIDB_HOST:?Missing TIDB_HOST}"
+          : "${TIDB_USERNAME:?Missing TIDB_USERNAME}"
+          : "${TIDB_PASSWORD:?Missing TIDB_PASSWORD}"
+
+          cd "$RUNNER_TEMP"
+          mkdir -p backup
+
+          args=(
+            --host "$TIDB_HOST"
+            --port 4000
+            --user "$TIDB_USERNAME"
+            --password "$TIDB_PASSWORD"
+            --ca /etc/ssl/certs/ca-certificates.crt
+            --filetype sql
+            --threads 2
+            --consistency snapshot
+          )
+
+          # Business data and login accounts, but no active login tokens.
+          "$HOME/.tiup/bin/tiup" dumpling:v8.5.3 \
+            "${args[@]}" \
+            --filter 'goinhadau.*' \
+            --filter '!goinhadau.login_sessions' \
+            --output "$RUNNER_TEMP/backup/data"
+
+          # Include the session table definition without its records.
+          "$HOME/.tiup/bin/tiup" dumpling:v8.5.3 \
+            "${args[@]}" \
+            --filter 'goinhadau.login_sessions' \
+            --no-data \
+            --output "$RUNNER_TEMP/backup/session-schema"
+
+          test -s backup/data/goinhadau.invoices-schema.sql
+          test -s backup/data/goinhadau.invoice_items-schema.sql
+          test -s backup/data/goinhadau.login_users-schema.sql
+          test -s backup/session-schema/goinhadau.login_sessions-schema.sql
+
+          cd backup
+          find data session-schema -type f -name '*.sql' -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum > SHA256SUMS
+          test -s SHA256SUMS
+          sha256sum --check SHA256SUMS
+
+      # Plain SQL contains customer data and password hashes. Keep repository access restricted.
+      - name: Store SQL backup for 60 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: goinhadau-backup-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/backup/data/*.sql
+            ${{ runner.temp }}/backup/session-schema/*.sql
+            ${{ runner.temp }}/backup/SHA256SUMS
+          retention-days: 60
+          compression-level: 6
+          if-no-files-found: error
