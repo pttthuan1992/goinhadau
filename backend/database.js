@@ -15,7 +15,24 @@ export function createDatabase() {
   });
 }
 
+export async function initializeBookingRequests(database) {
+  await database.execute(`
+    CREATE TABLE IF NOT EXISTS booking_requests (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      request_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL,
+      phone VARCHAR(32) NOT NULL,
+      created_at DATETIME NOT NULL,
+      is_read BOOLEAN NOT NULL DEFAULT FALSE,
+      INDEX booking_requests_unread (is_read, id),
+      CHECK (CHAR_LENGTH(TRIM(name)) > 0),
+      CHECK (is_read IN (0, 1))
+    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci
+  `);
+}
+
 export async function initializeDatabase(database) {
+  await initializeBookingRequests(database);
   await database.execute(`
     CREATE TABLE IF NOT EXISTS login_users (
       id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -59,6 +76,38 @@ export async function initializeDatabase(database) {
       CHECK (CHAR_LENGTH(TRIM(name)) > 0)
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci
   `);
+
+  await database.execute(`
+    CREATE TABLE IF NOT EXISTS expenses (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      category VARCHAR(32) NOT NULL DEFAULT 'Chi phí tiệm',
+      employee_id INT UNSIGNED NULL,
+      employee_name VARCHAR(255) NULL,
+      amount DECIMAL(16, 0) NOT NULL,
+      expense_date DATE NOT NULL,
+      INDEX expenses_date (expense_date, id),
+      CONSTRAINT expenses_employee FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE SET NULL,
+      CHECK (CHAR_LENGTH(TRIM(name)) > 0),
+      CHECK (category IN ('Chi phí tiệm', 'Trả tip nhân viên', 'khác')),
+      CHECK (amount BETWEEN 0 AND 9007199254740991)
+    ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci
+  `);
+  const [expenseColumns] = await database.execute(
+    "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'expenses' AND COLUMN_NAME IN ('employee_id', 'employee_name')",
+  );
+  if (!expenseColumns.some((column) => column.COLUMN_NAME === 'employee_id')) {
+    await database.execute('ALTER TABLE expenses ADD COLUMN employee_id INT UNSIGNED NULL AFTER category');
+  }
+  if (!expenseColumns.some((column) => column.COLUMN_NAME === 'employee_name')) {
+    await database.execute('ALTER TABLE expenses ADD COLUMN employee_name VARCHAR(255) NULL AFTER employee_id');
+  }
+  const [expenseConstraints] = await database.execute(
+    "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'expenses' AND CONSTRAINT_NAME = 'expenses_employee'",
+  );
+  if (!expenseConstraints.length) {
+    await database.execute('ALTER TABLE expenses ADD CONSTRAINT expenses_employee FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE SET NULL');
+  }
 
   for (const table of ['customers', 'employees']) {
     const [columns] = await database.execute(
