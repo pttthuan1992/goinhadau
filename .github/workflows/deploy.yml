@@ -1,0 +1,54 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: goinhadau-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-${{ github.sha }}
+          path: frontend/dist
+      - name: Upload and activate tested code
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID variable}"
+          npx --yes wrangler@4.169.0 versions upload \
+            --config backend/wrangler.production.json \
+            --message "GitHub ${GITHUB_SHA}" | tee "$RUNNER_TEMP/upload.log"
+          version=$(sed -nE 's/^Worker Version ID: ([0-9a-f-]{36})$/\1/p' "$RUNNER_TEMP/upload.log")
+          [[ "$version" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]
+          npx --yes wrangler@4.169.0 versions deploy "$version@100%" \
+            --config backend/wrangler.production.json \
+            --message "GitHub ${GITHUB_SHA}" --yes
+          printf 'Deployed `%s` from commit `%s`.\n' "$version" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

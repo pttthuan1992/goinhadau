@@ -338,6 +338,43 @@ return 400. Year responses also retain the legacy descending `months` array.
 
 ## Cloudflare Workers + TiDB deployment
 
+### GitHub CI/CD and code review
+
+`.github/workflows/ci.yml` runs backend/frontend tests, the SEO prerender build,
+and a production Worker dry-run for pull requests and pushes to `main`.
+`.github/workflows/deploy.yml` deploys only when manually started using
+**Actions > Deploy production > Run workflow > main**. It reruns checks for
+that exact commit and deploys the tested frontend artifact with its backend.
+There is no automatic deployment on merge and no separate approval popup:
+clicking **Run workflow** is the manual authorization.
+
+Configure under **Repository Settings > Secrets and variables > Actions**:
+
+- Secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token scoped to this account
+  with Workers Scripts Edit and Account Settings Read permissions.
+- Variable `CLOUDFLARE_ACCOUNT_ID`: `689781443e14ee29719e19f651281b1f`.
+
+Production deploys use `backend/wrangler.production.json`, whose entrypoint is
+the shared fetch-only `backend/workerFetch.js`. The workflow uploads a version
+and activates it without deploying triggers: existing domain mappings and
+secrets are preserved. It runs no database migrations or imports and does not
+deploy the R2/scheduled backup configuration in `backend/wrangler.jsonc`.
+Any new schema requirement must be handled separately before deployment.
+Never place TiDB credentials in CI; the existing backup workflow is separate.
+
+Use GitHub's native Copilot review, not an Actions bot. Under your GitHub
+profile's **Copilot settings > Code review**, enable **Automatic Copilot code
+review** and optionally **Review new pushes**, subject to your plan. The
+repository's `.github/copilot-instructions.md` supplies review priorities;
+the file alone does not enable automatic reviews or block merging.
+If your repository plan supports rulesets, require the CI check before merging
+to `main`. Copilot review is advisory, not a human approval.
+
+Only committed and pushed files are available to Actions. Commit the complete
+application needed by these workflows, including currently untracked source
+files and images; do not include backups, spreadsheets, credentials, or
+generated `.wrangler` files.
+
 `backend\worker.js` serves the built React frontend and existing Express API
 from one Worker. Local Node/Docker deployment continues to use mysql2.
 The Worker uses `@tidbcloud/serverless` over HTTPS, not Hyperdrive. Its
