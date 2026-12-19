@@ -19,10 +19,10 @@ export default function Sidebar({ pages, route, mobile, open, onClose }) {
   );
   if (mobile) {
     return (
-      <Drawer rootClassName="sidebar-drawer" placement="left" size={248} open={open} onClose={onClose} closable={false}>
+      <Drawer rootClassName="sidebar-drawer" placement="left" size={198.4} open={open} onClose={onClose} closable={false}>
         {content}
       </Drawer>
     );
   }
-  return <Layout.Sider className="sidebar-column" width="clamp(10rem, 20vw, 15.5rem)">{content}</Layout.Sider>;
+  return <Layout.Sider className="sidebar-column" width="clamp(8rem, 16vw, 12.4rem)">{content}</Layout.Sider>;
 }

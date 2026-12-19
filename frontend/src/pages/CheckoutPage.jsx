@@ -4,7 +4,7 @@ import DataTable from '../components/DataTable.jsx';
 import CustomerCreateModal from '../components/CustomerCreateModal.jsx';
 import useCheckout from '../hooks/useCheckout.js';
 import { displayDateTime, localDateTime } from '../utils/date.js';
-import { currency, searchable } from '../utils/format.js';
+import { currency, customerLabel, searchable } from '../utils/format.js';
 import { isBlankLine, lineAmounts, totalAmounts } from '../utils/checkout.js';
 
 const filterOption = (input, option) => searchable(option.label).includes(searchable(input));
@@ -133,7 +133,8 @@ export default function CheckoutPage({ invoiceId }) {
                   ? Promise.resolve() : Promise.reject(new Error('Khách hàng không còn tồn tại.')),
               }]}>
               <Select aria-label="Khách hàng" showSearch={{ filterOption }} placeholder="Chọn khách hàng"
-                options={invoice ? [{ value: 'saved', label: invoice.customer.name }] : options(customers)}
+                options={invoice ? [{ value: 'saved', label: customerLabel(invoice.customer.name, invoice.customer.phone) }]
+                  : customers.map((customer) => ({ value: customer.id, label: customerLabel(customer.name, customer.phone) }))}
                 {...(invoice && { value: 'saved' })} loading={loading} />
             </Form.Item>
             <Button type="link" disabled={locked} onClick={() => setCustomerOpen(true)} className="checkout-customer-link">Thêm khách mới</Button>
@@ -187,7 +188,10 @@ export default function CheckoutPage({ invoiceId }) {
                           form.setFieldValue(['items', item.index, 'quantity'], value == null ? null : 1);
                         }
                       }}
-                      options={options(products)} placeholder="Chọn sản phẩm" />
+                      options={options([...products].sort((a, b) =>
+                        Number(/\bcombo\b/i.test(b.name)) - Number(/\bcombo\b/i.test(a.name)) ||
+                        a.price - b.price
+                      ))} placeholder="Chọn sản phẩm" />
                   </Form.Item>
                 ),
               },

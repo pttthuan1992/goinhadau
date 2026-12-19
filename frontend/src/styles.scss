@@ -24,7 +24,7 @@ a:focus-visible { outline: 3px solid #bc943f; outline-offset: 5px; }
 .skip-link:focus { top: 16px; }
 .sidebar-column { overflow: auto; color: #f7f3ea; }
 .sidebar { padding: clamp(1.5rem, 3vw, 2.5rem) clamp(.75rem, 1.5vw, 1.375rem); }
-.brand { display: flex; align-items: center; gap: .5rem; white-space: nowrap; text-decoration: none; font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 700; line-height: 1.5; margin: 0; padding: 24px 8px; }
+.brand { display: flex; align-items: center; gap: .5rem; white-space: normal; text-decoration: none; font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 700; line-height: 1.5; margin: 0; padding: 24px 8px; }
 .brand-logo { width: clamp(3rem, 5.25vw, 4.5rem); height: auto; flex-shrink: 0; }
 .brand > span { padding-top: 8px; margin-left: -16px; }
 .sidebar .ant-menu-item { white-space: normal; height: auto; min-height: 52px; line-height: 1.5; display: flex; align-items: center; }
@@ -126,7 +126,7 @@ h3 { font-size: 16px; font-weight: 700; margin: 20px 0 10px; }
 .revenue-chart-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 .revenue-chart-title { font-weight: 700; }
 .reports-panel [aria-label="Bảng thống kê hóa đơn"] .ant-table-thead > tr > .ant-table-cell { background: #e9e9e9; }
-.data-table .ant-table-cell { overflow-wrap: anywhere; vertical-align: top; }
+.data-table.ant-table-wrapper .ant-table-cell { padding: 16px; overflow-wrap: anywhere; vertical-align: top; }
 .data-table .ant-table-tbody,
 .data-table .ant-table-summary,
 .data-table :is(.ant-table-tbody, .ant-table-summary) :is(.ant-checkbox-wrapper, .ant-input, .ant-input-number-input, .ant-select) {
@@ -146,7 +146,7 @@ input, textarea,
     .ant-table-thead { display: none; }
     table, tbody, tfoot, tr, td { display: block; width: 100%; }
     .ant-table-tbody > tr:not(.ant-table-placeholder) { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; padding: 4px 8px; }
-    :is(.ant-table-tbody, .ant-table-summary) > tr > td.ant-table-cell { display: flex; align-items: center; justify-content: flex-end; gap: 12px; border: 0; padding: 6px 0; }
+    :is(.ant-table-tbody, .ant-table-summary) > tr > td.ant-table-cell { display: flex; align-items: center; justify-content: flex-end; gap: 12px; border: 0; padding: 16px; }
     td.ant-table-cell[data-label]:not([data-label=""]) { justify-content: flex-start; text-align: left; }
     td[data-label]:not([data-label=""])::before { content: attr(data-label); flex: 0 0 38%; color: var(--muted); }
     td[data-label]:not([data-label=""]) > * { flex: 1; min-width: 0; }
