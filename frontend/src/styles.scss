@@ -33,10 +33,19 @@ a:focus-visible { outline: 3px solid #bc943f; outline-offset: 5px; }
 .menu-button.ant-btn { flex-shrink: 0; }
 .main-content { min-width: 0; min-height: 0; overflow: auto; padding-inline: clamp(1rem, 3vw, 4rem); }
 .topbar.ant-layout-header { height: auto; min-height: 60px; padding: 0; line-height: normal; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.user-profile { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-left: auto; font-size: 14px; }
-.user-avatar.ant-avatar { flex-shrink: 0; border: 1px solid var(--border); background: #e9eddf; color: #10300e; }
-.user-avatar svg { width: 22px; height: 22px; }
+.user-profile { display: flex; align-items: center; justify-content: flex-end; margin-left: auto; font-size: 14px; }
 .user-menu-button.ant-btn { padding: 0; height: auto; }
+.booking-notification-button.ant-btn { width: 40px; height: 40px; color: var(--sidebar); flex-shrink: 0; }
+.booking-notification-button .ant-badge { color: inherit; line-height: 1; }
+.booking-notification-error { max-width: 200px; color: #b42318; font-size: 12px; }
+.booking-notifications { width: min(320px, calc(100vw - 64px)); max-height: 400px; overflow-y: auto; font: 400 14px/1.5 Arial, sans-serif; }
+.booking-notifications ul { list-style: none; margin: 0; padding: 0; }
+.booking-notifications li { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.booking-notifications li:last-child { border-bottom: 0; }
+.booking-notifications a { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; color: #10300e; white-space: nowrap; }
+.booking-notifications a strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.booking-notifications a span { flex-shrink: 0; }
+.booking-notifications time { color: var(--muted); font-size: 12px; }
 .login-page { display: grid; place-items: center; height: 100dvh; overflow: auto; padding: 24px; background: #dfdfdf; }
 .login-panel { width: min(100%, 380px); }
 .eyebrow { color: var(--muted); font-size: 11px; letter-spacing: 1px; font-weight: 700; }
@@ -158,7 +167,7 @@ input, textarea,
   }
   .main-content { padding-inline: clamp(.625rem, 3vw, 1rem); }
   .topbar.ant-layout-header { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
-  .user-profile { font-size: 12px; gap: 6px; max-width: 100%; }
+  .user-profile { font-size: 12px; max-width: 100%; }
   .eyebrow { letter-spacing: .5px; }
   .panel .ant-card-head-wrapper { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
   h2, h3 { font-size: 15px; }

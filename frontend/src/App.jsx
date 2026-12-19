@@ -9,6 +9,7 @@ import useHashRoute from './hooks/useHashRoute.js';
 import useHealthCheck from './hooks/useHealthCheck.js';
 import LoginPage from './pages/LoginPage.jsx';
 import { logout, session, tokenKey } from './api/auth.js';
+import CommercialPage from './pages/CommercialPage.jsx';
 
 const pages = [
   { id: 'tinh-tien', title: 'Tính Tiền', component: CheckoutPage },
@@ -18,6 +19,12 @@ const pages = [
 ];
 
 export default function App() {
+  const route = useHashRoute('trang-chu');
+  if (['trang-chu', 'dich-vu', 'tin-tuc', 'lien-he'].includes(route)) return <CommercialPage route={route} />;
+  return <StaffApp />;
+}
+
+function StaffApp() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState('');
@@ -80,11 +87,14 @@ export default function App() {
 
 function AuthenticatedApp({ user, onLogout, logoutBusy, error }) {
   const route = useHashRoute();
+  useEffect(() => {
+    if (route === 'dang-nhap') window.location.replace('#tinh-tien');
+  }, [route]);
   const connection = useHealthCheck();
   const tab = route.startsWith('quan-ly-tiem/') ? route.slice('quan-ly-tiem/'.length) : route;
   const managementRoute = route === 'quan-ly-tiem' || managementTabs.includes(tab);
   const invoiceId = route.startsWith('tinh-tien/') ? route.slice('tinh-tien/'.length) : null;
-  const currentRoute = managementRoute ? 'quan-ly-tiem' : invoiceId ? 'tinh-tien' : route;
+  const currentRoute = managementRoute ? 'quan-ly-tiem' : invoiceId || route === 'dang-nhap' ? 'tinh-tien' : route;
   const page = pages.find((item) => item.id === currentRoute);
   const Page = page?.component;
 
@@ -92,7 +102,7 @@ function AuthenticatedApp({ user, onLogout, logoutBusy, error }) {
     <AppLayout pages={pages} route={currentRoute} title={page?.title}
       user={user} onLogout={onLogout} logoutBusy={logoutBusy}>
       {error && <Alert type="error" role="alert" title={error} showIcon />}
-      {Page ? <Page activeTab={managementTabs.includes(tab) ? tab : 'khach-hang'} invoiceId={invoiceId} />
+      {Page ? <Page activeTab={managementTabs.includes(tab) ? tab : managementTabs[0]} invoiceId={invoiceId} />
         : <Button href="#tinh-tien">Về trang Tính Tiền</Button>}
       {connection === 'error' && (
         <Alert type="error" role="alert" showIcon title="Không thể kết nối API / MySQL" />
