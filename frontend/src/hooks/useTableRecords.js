@@ -105,7 +105,7 @@ export default function useTableRecords(api, searchText, prepare, entityName) {
   }
 
   return {
-    query, selected, loading, busy, error, message, mode, chosen, inlineEditing, rows,
+    records, query, selected, loading, busy, error, message, mode, chosen, inlineEditing, rows,
     isEditing, load, search, select, open, close, cancel, save, remove, dismissMessage,
   };
 }
